@@ -530,6 +530,26 @@ def test_vnf_login_accepts_a_live_keycloak_session(monkeypatch):
     src._login()  # second login of a back-fill: the session redirects past the form
 
 
+def test_vnf_get_waits_out_a_429(monkeypatch):
+    import gzip
+
+    import httpx
+
+    from nsqueeze.io.sources import nightfire
+
+    monkeypatch.setattr(nightfire.time, "sleep", lambda s: None)
+    answers = iter([httpx.Response(429), httpx.Response(200, content=gzip.compress(b"x"))])
+    src = nightfire.NightfireVIIRS(
+        httpx.Client(transport=httpx.MockTransport(lambda r: next(answers)))
+    )
+    assert gzip.decompress(src._get("https://eogdata.mines.edu/f.csv.gz")) == b"x"
+
+    src = nightfire.NightfireVIIRS(
+        httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(404)))
+    )
+    assert src._get("https://eogdata.mines.edu/f.csv.gz") is None
+
+
 def test_vnf_night_urls_by_product_era():
     import datetime as dt
 

@@ -48,6 +48,7 @@ KEEP_KM = 5.0
 EARTH_KM = 6371.0
 NO_FIT = 999999  # the CSV marks a missing temperature fit with this value
 USECOLS = ["Lat_GMTCO", "Lon_GMTCO", "Date_Mscan", "Temp_BB"]
+PAUSES_S = (1, 60, 300)  # wait before each try of one file
 
 
 def parse_night(content: bytes) -> pd.DataFrame:
@@ -145,18 +146,25 @@ class NightfireVIIRS(Source):
 
     def _get(self, url: str) -> bytes | None:
         """One nightly file, or None when it does not exist. One re-login: a chunk can outlive
-        the login session, and an expired session answers with the login page, not with 401."""
-        for attempt in (0, 1):
+        the login session, and an expired session answers with the login page, not with 401.
+
+        The server answers 429 to a burst of about a dozen requests, and a missing night costs
+        three requests. So every request waits first, and a 429 waits longer and tries again."""
+        relogin = True
+        for pause in PAUSES_S:
+            time.sleep(pause)
             r = self.client.get(url, timeout=300)
             if r.status_code == 404:
                 return None
             if r.content[:2] == b"\x1f\x8b":
                 return r.content
-            if attempt == 0:
-                self._login()
+            if r.status_code == 429:
                 continue
-            raise ValueError(f"VNF: no CSV at {url} (status {r.status_code})")
-        raise AssertionError("unreachable")
+            if not relogin:
+                break
+            self._login()
+            relogin = False
+        raise ValueError(f"VNF: no CSV at {url} (status {r.status_code})")
 
     def _night_urls(self, day: dt.date) -> list[tuple[str, str]]:
         """Candidate (url, product) for one night, best first: reprocessed, then near-real-time."""
@@ -189,7 +197,6 @@ class NightfireVIIRS(Source):
             if not frame.empty:
                 rows.append(frame)
                 extract.append(frame.assign(source_file=fname))
-            time.sleep(0.5)  # a nightly file every 0.5 s is far below any published limit
         if extract:
             self.keep_raw(pd.concat(extract, ignore_index=True).to_csv(index=False).encode(), "csv")
         return pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=COLUMNS)
