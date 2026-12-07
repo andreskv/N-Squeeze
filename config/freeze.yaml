@@ -86,6 +86,9 @@ amendments:
   - file: PREREGISTRATION-amendment-27.md
     sha256: bd4b118f0351e2ee83ad8fcbf28412d0f0ab0817e112372e0d81ff510311c7c5
     frozen_at: 2026-11-29
+  - file: PREREGISTRATION-amendment-28.md
+    sha256: a6ce68373e46db990928f2c4ce97ed12ef8a173b3099d4ecb6e2be5da06a897d
+    frozen_at: 2026-12-07
 # A second, separate pre-registration: nitrogen supply shocks and the price of the next corn
 # crop. SHA-256 of the private document, of its shock calendar and of its run script.
 next_crop:
