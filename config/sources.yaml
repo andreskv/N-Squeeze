@@ -259,6 +259,17 @@ grain_futures:
   phase: 0
   note: the Yahoo close may differ from the CME settlement price, so check the two on overlapping days before any splice with settlement data. Front-month history starts 2000-07-17.
 
+usda_nass:
+  name: USDA NASS Quick Stats, US planted area of corn and soybeans (March intentions, June acreage, monthly forecasts, final)
+  layer: market_tests
+  portal: https://quickstats.nass.usda.gov
+  frequency: a few releases a year
+  auth: { env: QUICK_STATS_KEY }
+  grade: A    # official statistics
+  recoverable: partly   # each estimate stays in Quick Stats; a revision overwrites its value and load time
+  verified: true   # fetched and parsed 2026-12-07
+  phase: 0
+
 lseg_vessels:
   name: Ship registry (type, size class, cargo volume, deadweight, build date, owner) for the tankers seen at the plant berths, LSEG Workspace export
   layer: shipping_and_trade

@@ -31,6 +31,7 @@ from nsqueeze.io.sources.landsat import LandsatThermal
 from nsqueeze.io.sources.lseg import LSEGVessels
 from nsqueeze.io.sources.lseg_ports import LSEGPortCalls
 from nsqueeze.io.sources.lseg_series import LSEGSeries
+from nsqueeze.io.sources.nass import NASSPlanted
 from nsqueeze.io.sources.newsweb import NewswebFilings
 from nsqueeze.io.sources.nightfire import NightfireVIIRS
 from nsqueeze.io.sources.odre import NatranIndustrial
@@ -84,6 +85,7 @@ REGISTRY: dict[str, type[Source]] = {
         YahooTTF,
         YahooEquities,
         GrainFutures,
+        NASSPlanted,
         LSEGVessels,
         LSEGPortCalls,
         LSEGSeries,
