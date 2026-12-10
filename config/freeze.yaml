@@ -96,6 +96,9 @@ next_crop:
   calendar_sha256: 0b3c9cb2b7ad6031d234039b97eb18e170b05da20c8d0deb34cdbbfda639b41f
   script_sha256: e8069c87248fe2c4d91f57831c92785ca9b5e3edcf660197904c7bd2e95a949b
   frozen_at: 2026-12-07
+  # The 2027 acreage forecast script, frozen before its one run after 31 January 2027.
+  forecast_script_sha256: 808110588fd99924f99629ad522f2d5df278034d8a5835d8a90c9eceddea8ae5
+  forecast_frozen_at: 2026-12-09
 
 
 # Series that no analysis reads before its one confirmatory run. "*" seals the whole source.
